@@ -1,0 +1,61 @@
+---
+title: "Coding _Exercises"
+author: "Mariana Escobar Patino"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+source("setup.R")
+library(rstatix)
+```
+
+```{r}
+data("knz_bison")
+```
+
+```{r}
+#Adding a colum with the age of the individual 
+knz_bison_age <- knz_bison %>% mutate(animal_age = rec_year - animal_yob)
+```
+
+```{r}
+#preset customized function
+filter_bison_by_weight <- function(weight_threshold) {
+  knz_bison %>%
+    filter (animal_weight > weight_threshold)
+}
+```
+
+```{r}
+#test the function
+filter_bison_by_weight(600)
+```
+```{r}
+#Boxplot comparing male and female bison weights
+ggplot(knz_bison, aes( x = animal_sex, y = animal_weight, fill = animal_sex)) + 
+  geom_boxplot() +
+  labs (
+   title = "Bison Wight Distribution by Sex",
+    x = "Sex",
+    y = " Weight") + 
+  theme_light()
+
+```
+```{r}
+#t-test 
+knz_bison %>% t_test (animal_weight ~ animal_sex, var.equal = FALSE, detailed = TRUE)
+```
+**P-value es very small which does not meet the null hypothesis. In other words,the weight between male and female bisons is significantly different.**
+
+```{r}
+#Average weight for each sex
+knz_bison %>%
+  group_by(animal_sex) %>%
+  summarise(mean_weight = mean(animal_weight, na.rm = TRUE))
+```
+
